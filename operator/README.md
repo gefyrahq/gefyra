@@ -1,4 +1,5 @@
 # Gefyra Operator
+
 The Gefyra _Operator_ (name of the component) is installed in any Kubernetes development cluster to set up 
 all required Gefyra cluster-side components. The operator runs as a Kubernetes deployment by its own.
 
@@ -76,6 +77,45 @@ Operator performs the following steps:
 6) set the InterceptionRequest object to `active` 
 
 Once the route has been established, Operator gets back to the standby phase. 
+
+## Carrier2 restore-record maintenance
+
+The operator runs a dedicated background task at startup and every five minutes
+to prune `gefyra-carrier2-restore-configmap`. Installation, restoration and
+uninstallation do not run pruning. Maintenance does not depend on Stowaway
+readiness or bridge-mount state and does not restart workloads.
+
+The task lists all Pods, including every page and terminating Pods, before
+removing records for departed Pods. New records include the Pod UID, so a
+replacement using the same name does not retain its predecessor's backup.
+Legacy records remain readable; their namespace/Pod keys are matched against
+the complete inventory without splitting hyphenated names. Ambiguous matches
+and backups for existing Pods are retained conservatively.
+
+For direct Pod restoration, the successful Pod update records a completion token
+in `gefyra.dev/carrier2-restored`. The task removes that backup only when both
+the token and original container configuration match. A subsequent interception
+changes the record token before patching the Pod. Deployment and StatefulSet
+restoration replaces Pods; their old records are removed after those Pods vanish.
+Retries preserve the original configuration instead of overwriting it with
+Carrier2's image.
+
+Cleanup uses a ConfigMap resource-version precondition. Concurrent changes cause
+a fresh inventory and retry; inventory/API failures preserve records and are
+retried on a later pass. Existing oversized ConfigMaps use the same cleanup path:
+all verified obsolete entries are removed in one atomic patch. Take a private
+backup before upgrading an affected installation, for example:
+
+```sh
+kubectl -n gefyra get configmap gefyra-carrier2-restore-configmap -o json > carrier2-restore-backup.json
+```
+
+Check operator logs for `Pruned ... Carrier2 restore records`, verify that
+`etcdserver: request is too large` errors stop, and verify affected mounts recover.
+The task never evicts backups for intercepted Pods to meet a size limit. Clusters
+with enough simultaneous interceptions to exhaust the ConfigMap limit still need
+a sharded storage design. Older backups that were already overwritten with a
+Carrier2 configuration cannot be reconstructed by this change.
 
 ## Testing
 

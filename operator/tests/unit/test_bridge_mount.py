@@ -135,6 +135,9 @@ class TestBridgeMountObject(IsolatedAsyncioTestCase):
         pod = NginxPodFactory()
         core_v1_api.read_namespaced_pod_status.return_value = pod
         core_v1_api.list_namespaced_pod.return_value = V1PodListFactory(items=[pod])
+        core_v1_api.read_namespaced_config_map.return_value = V1ConfigMapFactory(
+            data={}, metadata__resource_version="1"
+        )
         custom_object_api.get_namespaced_custom_object.return_value = {
             "target": "nginx-deployment",
         }

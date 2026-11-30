@@ -1,7 +1,6 @@
 from copy import deepcopy
 import datetime
 from functools import partial
-import json
 from typing import Callable, List, Tuple, Union
 import uuid
 from kopf import TemporaryError
@@ -24,6 +23,15 @@ from kubernetes.client import (
 import asyncio  # Added asyncio import
 
 from gefyra.bridge_mount.abstract import AbstractGefyraBridgeMountProvider
+from gefyra.bridge_mount.carrier2mount.restore import (
+    CARRIER2_ORIGINAL_CONFIGMAP,
+    RESTORED_ANNOTATION,
+    is_carrier_image,
+    original_config,
+    record_key,
+    record_token,
+    save_original_config,
+)
 from gefyra.configuration import OperatorConfiguration
 
 from gefyra.bridge.carrier2.config import Carrier2Config, Carrier2Proxy, CarrierProbe
@@ -54,8 +62,6 @@ app = k8s.client.AppsV1Api()
 core_v1_api = k8s.client.CoreV1Api()
 custom_object_api = k8s.client.CustomObjectsApi()
 autoscaling_api = AutoscalingV2Api()
-
-CARRIER2_ORIGINAL_CONFIGMAP = "gefyra-carrier2-restore-configmap"
 
 
 class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
@@ -569,7 +575,7 @@ class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
                             f"The container {self.container} in Pod {pod.metadata.name} is already"
                             " running Carrier2"
                         )
-                    await self._store_pod_original_config(container, pod.metadata.name)
+                    await self._store_pod_original_config(container, pod)
                     container.image = self._carrier_image
                     break
             else:
@@ -935,49 +941,15 @@ class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
                 raise e
 
     async def _store_pod_original_config(
-        self, container: k8s.client.V1Container, pod_name: str
+        self, container: k8s.client.V1Container, pod: V1Pod
     ) -> None:
-        """
-        Store the original configuration of that Container in order to restore it once the intercept request is ended
-        :param container: V1Container of the Pod in question
-        :param ireq_object: the InterceptRequest object
-        :return: None
-        """
-        data = json.dumps(
-            {
-                "originalConfig": {
-                    "image": container.image,
-                    "command": container.command,
-                    "args": container.args,
-                }
-            }
+        await save_original_config(
+            core_v1_api,
+            self.configuration.NAMESPACE,
+            pod,
+            container,
+            self._carrier_image,
         )
-        config = [
-            {"op": "add", "path": f"/data/{self.namespace}-{pod_name}", "value": data}
-        ]
-        try:
-            await asyncio.to_thread(
-                core_v1_api.patch_namespaced_config_map,
-                name=CARRIER2_ORIGINAL_CONFIGMAP,
-                namespace=self.configuration.NAMESPACE,
-                body=config,
-            )
-        except k8s.client.exceptions.ApiException as e:
-            if e.status == 404:
-                await asyncio.to_thread(
-                    core_v1_api.create_namespaced_config_map,
-                    namespace=self.configuration.NAMESPACE,
-                    body=k8s.client.V1ConfigMap(
-                        metadata=k8s.client.V1ObjectMeta(
-                            name=CARRIER2_ORIGINAL_CONFIGMAP
-                        ),
-                        data={
-                            f"{self.namespace}-{pod_name}": data,
-                        },
-                    ),
-                )
-            else:
-                raise e
 
     async def _patch_pod_with_original_config(self, pod_name: str) -> V1Pod:
         pod = await asyncio.to_thread(
@@ -988,11 +960,22 @@ class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
             name=CARRIER2_ORIGINAL_CONFIGMAP,
             namespace=self.configuration.NAMESPACE,
         )
-        data = json.loads(configmap.data.get(f"{self.namespace}-{pod_name}"))
+        content = (configmap.data or {}).get(record_key(self.namespace, pod_name))
 
         for container in pod.spec.containers:
             if container.name == self.container:
-                for k, v in data.get("originalConfig").items():
+                if (
+                    content is None
+                    and (pod.metadata.annotations or {}).get(RESTORED_ANNOTATION)
+                    and not is_carrier_image(container.image, self._carrier_image)
+                ):
+                    # A retry after the background task removed a completed
+                    # restore's backup must leave the restored Pod unchanged.
+                    return pod
+                original = original_config(
+                    content, pod, self.container, self._carrier_image
+                )
+                for k, v in original.items():
                     setattr(container, k, v)
                 break
         else:
@@ -1000,6 +983,13 @@ class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
                 f"Could not find container {self.container} in Pod {pod_name}: cannot"
                 " patch with original state"
             )
+
+        # Record completion in the same conditional Pod patch. Only the
+        # background task deletes the backup, after observing this exact record
+        # token and the original configuration on the Pod. A new installation
+        # changes the token before patching the Pod, invalidating this marker.
+        pod.metadata.annotations = dict(pod.metadata.annotations or {})
+        pod.metadata.annotations[RESTORED_ANNOTATION] = record_token(content)
 
         self.logger.info(
             f"Now patching Pod {pod_name}; container {self.container} with original"
