@@ -19,6 +19,13 @@ class OperatorConfiguration:
         self.CONNECTION_PROVIDER_STARTUP_TIMEOUT = config(
             "CONNECTION_PROVIDER_STARTUP_TIMEOUT", cast=int, default=180
         )
+        self.STOWAWAY_RESTART_GRACE_PERIOD = config(
+            "GEFYRA_STOWAWAY_RESTART_GRACE_PERIOD", cast=int, default=1
+        )
+        if self.STOWAWAY_RESTART_GRACE_PERIOD < 0:
+            raise ValueError(
+                "GEFYRA_STOWAWAY_RESTART_GRACE_PERIOD must be a non-negative integer"
+            )
         self.STOWAWAY_PEER_DNS = config("GEFYRA_STOWAWAY_PUID", default="auto")
         self.STOWAWAY_PEER_CONFIG_PATH = config(
             "GEFYRA_STOWAWAY_PEER_CONFIG_PATH", default="/config/"
