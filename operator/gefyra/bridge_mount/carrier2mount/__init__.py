@@ -575,7 +575,8 @@ class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
                             f"The container {self.container} in Pod {pod.metadata.name} is already"
                             " running Carrier2"
                         )
-                    await self._store_pod_original_config(container, pod)
+                    if patch_required:
+                        await self._store_pod_original_config(container, pod)
                     container.image = self._carrier_image
                     break
             else:

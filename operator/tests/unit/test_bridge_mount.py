@@ -170,6 +170,14 @@ class TestBridgeMountObject(IsolatedAsyncioTestCase):
         core_v1_api.patch_namespaced_pod.assert_called_once()
         args = core_v1_api.patch_namespaced_pod.call_args
 
+        # A retry on an already-intercepted Pod must not save Carrier2 as the
+        # original, or require a backup lost outside this installation attempt.
+        # The mocked ConfigMap is still empty, reproducing that upgrade/retry case.
+        reads = core_v1_api.read_namespaced_config_map.call_count
+        await mount.install()
+        self.assertEqual(core_v1_api.read_namespaced_config_map.call_count, reads)
+        core_v1_api.patch_namespaced_pod.assert_called_once()
+
         cm = V1ConfigMapFactory()
         cm.data = {
             "default-nginx": json.dumps(
