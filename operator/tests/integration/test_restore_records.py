@@ -31,14 +31,15 @@ def restore_api(k3d):
 def create_pending_pod(api, namespace, name):
     import kubernetes as k8s
 
-    # Scheduling is deliberately disabled: this test only needs API objects,
-    # not image pulls, a running Carrier2, or a WireGuard tunnel.
+    # No scheduler handles this name. An impossible node selector would still
+    # let the default scheduler update PodScheduled and race our API assertions.
+    # This test needs API objects, not running containers or a WireGuard tunnel.
     return api.create_namespaced_pod(
         namespace,
         k8s.client.V1Pod(
             metadata=k8s.client.V1ObjectMeta(name=name),
             spec=k8s.client.V1PodSpec(
-                node_selector={"gefyra.dev/restore-test": "unschedulable"},
+                scheduler_name="gefyra-restore-test",
                 containers=[k8s.client.V1Container(name="app", image="nginx:stable")],
             ),
         ),
@@ -69,8 +70,20 @@ async def test_direct_pod_restore_retained_until_background_pruning(
         api, namespace, target, target.spec.containers[0], carrier
     )
 
-    target.spec.containers[0].image = carrier
-    target = api.patch_namespaced_pod("app", namespace, target)
+    target = api.patch_namespaced_pod(
+        "app",
+        namespace,
+        [
+            {"op": "test", "path": "/metadata/uid", "value": target.metadata.uid},
+            {"op": "test", "path": "/spec/containers/0/name", "value": "app"},
+            {
+                "op": "test",
+                "path": "/spec/containers/0/image",
+                "value": target.spec.containers[0].image,
+            },
+            {"op": "replace", "path": "/spec/containers/0/image", "value": carrier},
+        ],
+    )
     await save_original_config(
         api, namespace, target, target.spec.containers[0], carrier
     )
