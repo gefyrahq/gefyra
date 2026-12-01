@@ -2,29 +2,30 @@
   "name": "gefyra-docs",
   "type": "module",
   "private": true,
+  "description": "Gefyra documentation — bridge local containers and AI agents into live Kubernetes clusters with instant hot-reload.",
   "scripts": {
     "dev": "nuxt dev --extends docus",
     "build": "nuxt build --extends docus",
     "generate": "nuxi generate --preset github_pages --extends docus",
-    "docs:cli": "cd ../client && poetry run gefyra-docs --output ../gefyra-docs/content/en/1.quick-start/5.cli.md",
+    "docs:cli": "cd ../client && poetry run gefyra-docs --output ../gefyra-docs/content/en/8.reference/1.cli.md",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
-    "@barzhsieh/nuxt-content-mermaid": "^3.0.5",
+    "@barzhsieh/nuxt-content-mermaid": "^4.0.1",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/scripts": "^1.3.12",
     "better-sqlite3": "^12.11.1",
     "docus": "latest",
-    "nuxt": "^4.6.2"
+    "nuxt": "^4.6.4"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.5.1",
-    "@iconify-json/devicon-plain": "^1.2.62",
-    "@iconify-json/material-icon-theme": "^1.2.72",
+    "@antfu/eslint-config": "^10.0.0",
+    "@iconify-json/devicon-plain": "^1.2.71",
+    "@iconify-json/material-icon-theme": "^1.2.77",
     "@iconify-json/mdi": "^1.2.3",
-    "eslint": "^10.13.0",
+    "eslint": "^10.14.0",
     "eslint-plugin-format": "^2.0.1",
-    "sass-embedded": "^1.106.1"
+    "sass-embedded": "^1.108.2"
   }
 }

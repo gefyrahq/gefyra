@@ -68,7 +68,7 @@ def _collect_failure_diagnostics(item, report):
         path.write_text(diagnostics, encoding="utf-8")
 
 
-@pytest.hookimpl(hookwrapper=True)
+@pytest.hookimpl(hookwrapper=True, trylast=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
@@ -78,6 +78,26 @@ def pytest_runtest_makereport(item, call):
             _collect_failure_diagnostics(item, report)
         except Exception as error:  # noqa: BLE001 - Preserve the original test failure.
             report.sections.append(("Gefyra diagnostics error", str(error)))
+    if (
+        report.when != "call"
+        or not report.failed
+        or getattr(getattr(item, "module", None), "__name__", None)
+        != "tests.e2e.test_bridge"
+    ):
+        return
+
+    operator = item.funcargs.get("operator")
+    if operator is None:
+        return
+
+    try:
+        logs = operator.kubectl(
+            ["logs", "-n", "default", "deployment/nginx-deployment"],
+            as_dict=False,
+        )
+    except RuntimeError as error:
+        logs = f"Could not retrieve nginx-deployment logs: {error}"
+    report.sections.append(("nginx-deployment logs", logs))
 
 
 @pytest.fixture(scope="class", autouse=True)

@@ -68,3 +68,27 @@ def test_diagnostics_storage_error_does_not_mask_test_failure(monkeypatch, tmp_p
     assert report.failed
     assert report.sections[0][0] == "Gefyra cluster diagnostics"
     assert report.sections[1][0] == "Gefyra diagnostics error"
+
+
+def test_bridge_failure_keeps_cluster_diagnostics_and_nginx_logs(monkeypatch):
+    monkeypatch.delenv("GEFYRA_TEST_DIAGNOSTICS_DIR", raising=False)
+    cluster = SimpleNamespace(kubectl=Mock(return_value="cluster log output"))
+    item = SimpleNamespace(
+        funcargs={"operator": cluster},
+        nodeid="test_bridge.py::test_recovery",
+        module=SimpleNamespace(__name__="tests.e2e.test_bridge"),
+    )
+    report = SimpleNamespace(failed=True, when="call", sections=[])
+    hook = pytest_runtest_makereport(item, None)
+    next(hook)
+
+    with pytest.raises(StopIteration):
+        hook.send(SimpleNamespace(get_result=lambda: report))
+
+    assert [name for name, _ in report.sections] == [
+        "Gefyra cluster diagnostics",
+        "nginx-deployment logs",
+    ]
+    cluster.kubectl.assert_any_call(
+        ["logs", "-n", "default", "deployment/nginx-deployment"], as_dict=False
+    )

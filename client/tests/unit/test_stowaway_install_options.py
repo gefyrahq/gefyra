@@ -74,6 +74,7 @@ def test_cli_serializes_structured_options():
             "gefyra.dev/app": "stowaway",
         },
         "stowaway_startup_probe_failure_threshold": 60,
+        "stowaway_restart_grace_period": 0,
     }
     flags = []
     for name, value in arguments.items():
@@ -111,6 +112,9 @@ def test_cli_serializes_structured_options():
         ("--stowaway-startup-probe-failure-threshold", "1.5"),
         ("--stowaway-node-selector", "{broken"),
         ("--stowaway-node-selector", "null"),
+        ("--stowaway-node-selector", "false"),
+        ("--stowaway-tolerations", "false"),
+        ("--stowaway-pod-labels", "false"),
         ("--stowaway-tolerations", "{}"),
         ("--stowaway-pod-labels", '{"gefyra.dev/app":"other"}'),
     ],

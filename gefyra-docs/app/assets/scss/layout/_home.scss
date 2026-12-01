@@ -1,11 +1,1008 @@
-.home-icon {
-  width: 327px;
-  height: 350px;
+// Light-mode accents must pass WCAG AA on white/gray (~4.5:1).
+// #ca8a04 / Nuxt yellow primary only reach ~2.9:1 on white.
+:root {
+  --gefyra-accent: #92400e;
+  --gefyra-accent-hover: #78350f;
+  --gefyra-surface: #f3f4f6;
+  --gefyra-card: #ffffff;
+  // #6b7280 fails AA on the gray surface (4.39:1); gray-600 clears it.
+  --gefyra-muted: #4b5563;
+}
+
+:is(.dark) {
+  --gefyra-accent: #f6bc00;
+  --gefyra-accent-hover: #facc15;
+  --gefyra-surface: rgba(29, 42, 47, 0.55);
+  --gefyra-card: rgba(29, 42, 47, 0.55);
+  --gefyra-muted: #d1d5db;
+}
+
+.home-icon,
+.home-icon svg {
+  width: min(327px, 70vw) !important;
+  height: auto !important;
+  aspect-ratio: 327 / 350;
+  display: block;
   margin: 0 auto;
+}
+
+// Accessible brand accent (replaces text-primary on marketing copy)
+.use-case-accent {
+  color: var(--gefyra-accent);
+}
+
+.use-case-index {
+  background: rgba(146, 64, 14, 0.12);
+}
+
+:is(.dark) .use-case-index {
+  background: rgba(246, 188, 0, 0.15);
+}
+
+html:not(.dark) main {
+  --ui-bg: var(--gefyra-surface);
+  background-color: var(--gefyra-surface);
+}
+
+html:not(.dark) .gefyra-stage {
+  --ui-bg: #fff;
+  background-color: #fff;
+}
+
+// Nuxt UI utilities — scope strictly so light overrides never leak into dark mode
+html:not(.dark) {
+  --ui-text-muted: #4b5563;
+
+  .text-muted {
+    color: #4b5563 !important;
+  }
+
+  // Brand yellow primary fails AA as body/link text on light backgrounds
+  a.text-primary,
+  .text-primary:not([class*='bg-']):not(button):not([type='button']) {
+    color: var(--gefyra-accent) !important;
+  }
+}
+
+html.dark {
+  --ui-text-muted: #d1d5db;
+
+  .text-muted {
+    color: #d1d5db !important;
+  }
 }
 
 .run-icon {
   width: 500px;
   height: 374px;
   margin: 0 auto;
+}
+
+// Gefyra Stage Hero Background Texture
+.gefyra-stage {
+  position: relative;
+  overflow: hidden;
+
+  // Background texture layer
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 70% 60% at 50% -5%, rgba(246, 188, 0, 0.2), transparent 70%),
+      url('/img/stage-texture.svg');
+    background-position: top center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.85;
+  }
+
+  // Subtle vignette / bottom blend
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, transparent 65%, var(--ui-bg, #fff) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  // Elevate container content above the texture
+  > [data-slot='container'] {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+:is(.dark) .gefyra-stage {
+  &::before {
+    background-image:
+      radial-gradient(ellipse 70% 60% at 50% -5%, rgba(246, 188, 0, 0.24), rgba(29, 42, 47, 0) 75%),
+      url('/img/stage-texture.svg');
+    opacity: 0.95;
+  }
+
+  &::after {
+    background: linear-gradient(180deg, transparent 0%, transparent 65%, var(--ui-bg, #0b1317) 100%);
+  }
+}
+
+.mermaid-toolbar,
+.ncm-toolbar,
+.ncm-toolbar-wrapper {
+  display: none !important;
+}
+
+.mermaid-block {
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  margin: 0.75rem 0 !important;
+  overflow: visible !important;
+}
+
+.mermaid-wrapper {
+  padding: 1rem 0.75rem !important;
+  background: transparent !important;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+// Gefyra Mermaid Brand Theme
+// .ncm-expand-modal: SVG is teleported to body, so tokens must resolve there too
+.mermaid,
+.mermaid-wrapper,
+.ncm-expand-modal {
+  --gefyra-gold: #f6bc00;
+  --gefyra-gold-hover: #e29700;
+  --gefyra-gold-dark: #bb6b02;
+  --gefyra-slate-950: #1d2a2f;
+  --gefyra-slate-900: #2d3b41;
+  --gefyra-slate-800: #374b53;
+  --gefyra-slate-600: #456b75;
+  --gefyra-slate-400: #6b9ba5;
+  --gefyra-slate-200: #c4d9dd;
+  --gefyra-slate-100: #e0eced;
+  --gefyra-slate-50: #f3f8f8;
+
+  // Light mode defaults (high contrast on white pages)
+  --mm-text: #0f172a;
+  --mm-title: #78350f;
+  --mm-line: #92400e;
+  --mm-node-bg: #ffffff;
+  --mm-node-border: #92400e;
+  --mm-cluster-bg: #f1f5f9;
+  --mm-cluster-border: #64748b;
+  --mm-edge-label-bg: #ffffff;
+  --mm-actor-bg: #ffffff;
+  --mm-actor-border: #92400e;
+  --mm-actor-text: #0f172a;
+  --mm-actor-line: #475569;
+  --mm-note-bg: #fef9c3;
+  --mm-note-text: #713f12;
+  --mm-note-border: #a16207;
+  --mm-brand-bg: #fffbeb;
+  --mm-brand-border: #92400e;
+  --mm-brand-text: #78350f;
+  --mm-remote-bg: #f0fdf4;
+  --mm-remote-border: #15803d;
+  --mm-remote-text: #14532d;
+  --mm-alt-bg: #f0f9ff;
+  --mm-alt-border: #0369a1;
+  --mm-alt-text: #0c4a6e;
+  --mm-danger-bg: #fef2f2;
+  --mm-danger-border: #dc2626;
+  --mm-danger-text: #991b1b;
+
+  svg {
+    // Match Mermaid layout fontSize (nuxt.config themeVariables.fontSize).
+    // Larger CSS than layout metrics clips node labels.
+    font-size: 16px !important;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+
+    .cluster {
+      overflow: visible;
+    }
+
+    // Mermaid subgraph titles are measured with the wrong font metrics and
+    // sit on the cluster stroke — they clip ("Loca", "Cluste") and are hard
+    // to read. Hide them; diagrams use regular header nodes instead.
+    .cluster-label {
+      display: none !important;
+    }
+
+    text,
+    .label,
+    .nodeLabel {
+      font-size: 16px !important;
+      font-weight: 500 !important;
+    }
+
+    .actor,
+    text.actor,
+    .messageText,
+    .noteText {
+      font-size: 16px !important;
+      font-weight: 600 !important;
+    }
+
+    .edgeLabel {
+      font-size: 13px !important;
+    }
+
+    .edgePath .path,
+    .flowchart-link {
+      stroke: var(--mm-line) !important;
+      stroke-width: 2px !important;
+    }
+
+    .marker {
+      fill: var(--mm-line) !important;
+      stroke: var(--mm-line) !important;
+    }
+
+    .cluster rect {
+      fill: var(--mm-cluster-bg) !important;
+      stroke: var(--mm-cluster-border) !important;
+      stroke-width: 1.5px !important;
+      rx: 8px;
+      ry: 8px;
+    }
+
+    // Header nodes used instead of subgraph titles
+    .node.groupTitle rect,
+    .node.groupTitle polygon {
+      fill: transparent !important;
+      stroke: transparent !important;
+    }
+
+    .node.groupTitle .nodeLabel,
+    .node.groupTitle span,
+    .node.groupTitle text {
+      fill: var(--mm-title) !important;
+      color: var(--mm-title) !important;
+      font-weight: 700 !important;
+      font-size: 16px !important;
+    }
+  }
+}
+
+// Dark mode Mermaid tokens
+html.dark .mermaid,
+html.dark .mermaid-wrapper,
+html.dark .ncm-expand-modal {
+  --mm-text: #f9fafb;
+  --mm-title: #f6bc00;
+  --mm-line: #f6bc00;
+  --mm-node-bg: #2d3b41;
+  --mm-node-border: #f6bc00;
+  --mm-cluster-bg: rgba(29, 42, 47, 0.75);
+  --mm-cluster-border: #456b75;
+  --mm-edge-label-bg: #1d2a2f;
+  --mm-actor-bg: #2d3b41;
+  --mm-actor-border: #f6bc00;
+  --mm-actor-text: #f9fafb;
+  --mm-actor-line: #456b75;
+  --mm-note-bg: #f6bc00;
+  --mm-note-text: #1d2a2f;
+  --mm-note-border: #bb6b02;
+  --mm-brand-bg: #2d3b41;
+  --mm-brand-border: #f6bc00;
+  --mm-brand-text: #facc15;
+  --mm-remote-bg: #064e3b;
+  --mm-remote-border: #10b981;
+  --mm-remote-text: #ecfdf5;
+  --mm-alt-bg: #164e63;
+  --mm-alt-border: #38bdf8;
+  --mm-alt-text: #f0f9ff;
+  --mm-danger-bg: #451a1a;
+  --mm-danger-border: #ef4444;
+  --mm-danger-text: #fee2e2;
+}
+
+// Inner-Loop Velocity Gap — titled cards with controlled padding
+.inner-loop-section {
+  .inner-loop-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin: 1.5rem auto;
+    max-width: 1100px;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: 1.5rem;
+    }
+  }
+
+  .inner-loop-card {
+    border-radius: 0.875rem;
+    border: 2px solid;
+    margin: 0;
+    // Keep overflow visible on the card; scroll lives on .mermaid-wrapper.
+    // (overflow-x:auto forces overflow-y to auto too and clips SVG bottoms)
+    overflow: visible;
+    padding: 1.25rem 1rem 1.35rem;
+
+    > p,
+    > strong,
+    > :where(p, h3, h4) {
+      color: #f9fafb;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 0.75rem;
+      text-align: center;
+    }
+  }
+
+  .inner-loop-trad {
+    border-color: #ef4444;
+
+    > p,
+    > strong,
+    > :where(p, h3, h4) {
+      color: #fecaca;
+    }
+  }
+
+  .inner-loop-gefyra {
+    border-color: #f6bc00;
+
+    > p,
+    > strong,
+    > :where(p, h3, h4) {
+      color: #facc15;
+    }
+  }
+
+  .mermaid-block {
+    margin: 0 !important;
+    padding: 0;
+    overflow: visible !important;
+  }
+
+  .mermaid-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 0.5rem 0.5rem !important;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  // TB chains are naturally narrow; scale to the card column width.
+  .mermaid svg {
+    display: block;
+    width: min(100%, 18rem) !important;
+    max-width: 18rem !important;
+    height: auto !important;
+    overflow: visible;
+
+    text,
+    .label,
+    .nodeLabel {
+      font-weight: 600 !important;
+      line-height: 1.4 !important;
+    }
+
+    .edgeLabel {
+      font-weight: 700 !important;
+    }
+  }
+}
+
+html:not(.dark) .inner-loop-section,
+html.light .inner-loop-section {
+  .inner-loop-card > p,
+  .inner-loop-card > strong,
+  .inner-loop-card > :where(p, h3, h4) {
+    color: #111827;
+  }
+
+  .inner-loop-trad > p,
+  .inner-loop-trad > strong,
+  .inner-loop-trad > :where(p, h3, h4) {
+    color: #991b1b;
+  }
+
+  .inner-loop-gefyra > p,
+  .inner-loop-gefyra > strong,
+  .inner-loop-gefyra > :where(p, h3, h4) {
+    color: #92400e;
+  }
+}
+
+// Use-case Mermaid cards: avoid clipping subgraph titles / edges
+.use-case-mermaid {
+  overflow: visible;
+
+  .mermaid-block {
+    overflow: visible !important;
+  }
+
+  .mermaid-wrapper {
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 1.25rem 1rem !important;
+  }
+
+  .mermaid svg {
+    display: block;
+    margin: 0 auto;
+    overflow: visible;
+    // Extra CSS padding compensates for Mermaid cluster titles
+    // that sit on/above the top border of subgraph rects.
+    padding: 0.75rem 0.5rem;
+    min-width: 260px;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+// Start Here: Docs Path Grid
+.docs-path {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.docs-path-card {
+  background: var(--gefyra-card);
+  border: 1px solid rgba(156, 163, 175, 0.35);
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.35rem;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--gefyra-accent);
+    box-shadow: 0 10px 20px -12px rgba(146, 64, 14, 0.25);
+    transform: translateY(-2px);
+  }
+}
+
+:is(.dark) .docs-path-card {
+  border-color: rgba(75, 85, 99, 0.35);
+
+  &:hover {
+    border-color: #f6bc00;
+    box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.docs-path-step {
+  color: var(--gefyra-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.docs-path-title {
+  color: var(--elements-text-primary-color-static, #111827);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+:is(.dark) .docs-path-title {
+  color: #f9fafb;
+}
+
+.docs-path-desc {
+  color: var(--gefyra-muted);
+  flex: 1;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.docs-path-cta {
+  color: var(--gefyra-accent);
+  font-size: 0.825rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+}
+
+.community-link-icon {
+  color: var(--gefyra-accent);
+  height: 1.35rem;
+  margin-bottom: 0.15rem;
+  width: 1.35rem;
+}
+
+// Mermaid structural + semantic overrides (colors via --mm-* tokens)
+.mermaid svg {
+  .node rect,
+  .node polygon,
+  .node circle,
+  .node path {
+    fill: var(--mm-node-bg) !important;
+    stroke: var(--mm-node-border) !important;
+    stroke-width: 2px !important;
+  }
+
+  .label text,
+  .node text,
+  .nodeLabel,
+  .label,
+  span.nodeLabel,
+  div.nodeLabel,
+  .node foreignObject div,
+  .node foreignObject span {
+    fill: var(--mm-text) !important;
+    color: var(--mm-text) !important;
+    font-weight: 600 !important;
+  }
+
+  .edgeLabel,
+  .edgeLabel text,
+  .edgeLabel span,
+  .edgeLabel p,
+  .edgeLabel div,
+  .edgeLabel foreignObject div,
+  .edgeLabel foreignObject span,
+  .labelBkg,
+  .labelBkg span,
+  .labelBkg p {
+    fill: var(--mm-text) !important;
+    color: var(--mm-text) !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+  }
+
+  .labelBkg,
+  span.edgeLabel,
+  .edgeLabel p {
+    background: var(--mm-edge-label-bg) !important;
+    background-color: var(--mm-edge-label-bg) !important;
+  }
+
+  .edgeLabel rect,
+  .edgeLabel > g > rect {
+    fill: var(--mm-edge-label-bg) !important;
+    stroke: var(--mm-cluster-border) !important;
+    stroke-width: 1px !important;
+    rx: 4px;
+    ry: 4px;
+    opacity: 1 !important;
+  }
+
+  .node .label p,
+  .node .nodeLabel p,
+  .node foreignObject p,
+  .node foreignObject div {
+    color: inherit !important;
+  }
+
+  // Sequence diagrams
+  .actor {
+    fill: var(--mm-actor-bg) !important;
+    stroke: var(--mm-actor-border) !important;
+    stroke-width: 2px !important;
+  }
+
+  text.actor,
+  .actor text,
+  text.actor tspan {
+    fill: var(--mm-actor-text) !important;
+    color: var(--mm-actor-text) !important;
+    font-weight: 700 !important;
+  }
+
+  .actor-line {
+    stroke: var(--mm-actor-line) !important;
+    stroke-width: 1.5px !important;
+  }
+
+  .messageLine0,
+  .messageLine1 {
+    stroke: var(--mm-line) !important;
+    stroke-width: 2px !important;
+  }
+
+  .messageText {
+    fill: var(--mm-text) !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+  }
+
+  .note {
+    fill: var(--mm-note-bg) !important;
+    stroke: var(--mm-note-border) !important;
+    stroke-width: 1.5px !important;
+  }
+
+  .noteText {
+    fill: var(--mm-note-text) !important;
+    font-weight: 600 !important;
+  }
+
+  // Semantic flowchart classes (classDef only sets stroke-width; colors live here)
+  // Subgraphs also receive classDef names (e.g. class Host devBox).
+  .cluster.trad > rect,
+  .cluster.blind > rect,
+  .cluster.danger > rect,
+  .node.trad rect,
+  .node.blind rect,
+  .node.danger rect {
+    fill: var(--mm-danger-bg) !important;
+    stroke: var(--mm-danger-border) !important;
+  }
+
+  .node.trad .nodeLabel,
+  .node.blind .nodeLabel,
+  .node.danger .nodeLabel,
+  .node.trad text,
+  .node.blind text,
+  .node.danger text,
+  .node.trad span,
+  .node.blind span,
+  .node.danger span {
+    fill: var(--mm-danger-text) !important;
+    color: var(--mm-danger-text) !important;
+  }
+
+  .cluster.k8sBox > rect,
+  .cluster.remote > rect,
+  .cluster.clusterBox > rect,
+  .cluster.runBox > rect,
+  .node.k8sBox rect,
+  .node.remote rect,
+  .node.clusterBox rect,
+  .node.runBox rect {
+    fill: var(--mm-remote-bg) !important;
+    stroke: var(--mm-remote-border) !important;
+  }
+
+  .node.k8sBox .nodeLabel,
+  .node.remote .nodeLabel,
+  .node.clusterBox .nodeLabel,
+  .node.runBox .nodeLabel,
+  .node.k8sBox text,
+  .node.remote text,
+  .node.clusterBox text,
+  .node.runBox text,
+  .node.k8sBox span,
+  .node.remote span,
+  .node.clusterBox span,
+  .node.runBox span {
+    fill: var(--mm-remote-text) !important;
+    color: var(--mm-remote-text) !important;
+  }
+
+  .cluster.teamAlice > rect,
+  .cluster.devBox > rect,
+  .cluster.gefyra > rect,
+  .cluster.safe > rect,
+  .cluster.grounded > rect,
+  .cluster.overlay > rect,
+  .cluster.bridgeBox > rect,
+  .cluster.agentBox > rect,
+  .cluster.tunnelBox > rect,
+  .node.teamAlice rect,
+  .node.devBox rect,
+  .node.gefyra rect,
+  .node.safe rect,
+  .node.grounded rect,
+  .node.overlay rect,
+  .node.bridgeBox rect,
+  .node.agentBox rect,
+  .node.tunnelBox rect {
+    fill: var(--mm-brand-bg) !important;
+    stroke: var(--mm-brand-border) !important;
+  }
+
+  .node.teamAlice .nodeLabel,
+  .node.devBox .nodeLabel,
+  .node.gefyra .nodeLabel,
+  .node.safe .nodeLabel,
+  .node.grounded .nodeLabel,
+  .node.overlay .nodeLabel,
+  .node.bridgeBox .nodeLabel,
+  .node.agentBox .nodeLabel,
+  .node.tunnelBox .nodeLabel,
+  .node.teamAlice text,
+  .node.devBox text,
+  .node.gefyra text,
+  .node.safe text,
+  .node.grounded text,
+  .node.overlay text,
+  .node.bridgeBox text,
+  .node.agentBox text,
+  .node.tunnelBox text,
+  .node.teamAlice span,
+  .node.devBox span,
+  .node.gefyra span,
+  .node.safe span,
+  .node.grounded span,
+  .node.overlay span,
+  .node.bridgeBox span,
+  .node.agentBox span,
+  .node.tunnelBox span {
+    fill: var(--mm-brand-text) !important;
+    color: var(--mm-brand-text) !important;
+  }
+
+  .cluster.teamBob > rect,
+  .cluster.hook > rect,
+  .node.teamBob rect,
+  .node.hook rect {
+    fill: var(--mm-alt-bg) !important;
+    stroke: var(--mm-alt-border) !important;
+  }
+
+  .node.teamBob .nodeLabel,
+  .node.hook .nodeLabel,
+  .node.teamBob text,
+  .node.hook text,
+  .node.teamBob span,
+  .node.hook span {
+    fill: var(--mm-alt-text) !important;
+    color: var(--mm-alt-text) !important;
+  }
+}
+
+// Why Gefyra — semantic feature list (replaces UPageSection #features <ul>/<div> mismatch)
+.gefyra-features {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gefyra-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.gefyra-feature-icon {
+  color: var(--gefyra-accent);
+  height: 1.75rem;
+  width: 1.75rem;
+}
+
+.gefyra-feature-title {
+  color: var(--ui-text-highlighted, #111827);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+}
+
+:is(.dark) .gefyra-feature-title {
+  color: #f9fafb;
+}
+
+.gefyra-feature-description {
+  color: var(--gefyra-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+// How it works — static steps (no UStepper hydration / a11y noise)
+.how-it-works {
+  display: grid;
+  gap: 1.25rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.how-it-works-step {
+  background: var(--gefyra-card);
+  border: 1px solid rgba(156, 163, 175, 0.35);
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem 1.35rem;
+  transition: border-color 0.15s ease;
+
+  &.is-active {
+    border-color: var(--gefyra-accent);
+  }
+}
+
+:is(.dark) .how-it-works-step {
+  border-color: rgba(75, 85, 99, 0.35);
+
+  &.is-active {
+    border-color: #f6bc00;
+  }
+}
+
+.how-it-works-index {
+  align-items: center;
+  background: rgba(146, 64, 14, 0.12);
+  border-radius: 9999px;
+  color: var(--gefyra-accent);
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 700;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+:is(.dark) .how-it-works-index {
+  background: rgba(246, 188, 0, 0.15);
+}
+
+.how-it-works-title {
+  color: var(--ui-text-highlighted, #111827);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+}
+
+:is(.dark) .how-it-works-title {
+  color: #f9fafb;
+}
+
+.how-it-works-description {
+  color: var(--gefyra-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.deferred-mermaid-placeholder {
+  min-height: 12rem;
+  width: 100%;
+}
+
+// Ecosystem Cards Grid
+.ecosystem-cards-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  margin: 2rem 0;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.ecosystem-card {
+  background: var(--gefyra-card);
+  border: 1px solid rgba(156, 163, 175, 0.35);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1.5rem;
+  position: relative;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    border-color: var(--gefyra-accent);
+    box-shadow: 0 12px 24px -4px rgba(146, 64, 14, 0.2);
+    transform: translateY(-4px);
+  }
+}
+
+:is(.dark) .ecosystem-card {
+  background: rgba(17, 24, 39, 0.65);
+  border-color: rgba(75, 85, 99, 0.35);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.25);
+
+  &:hover {
+    border-color: #facc15;
+    box-shadow: 0 12px 24px -4px rgba(250, 204, 21, 0.2);
+  }
+}
+
+.ecosystem-card-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.ecosystem-logo {
+  height: 2.75rem;
+  max-width: 9rem;
+  object-fit: contain;
+  width: auto;
+}
+
+.ecosystem-tag {
+  background-color: rgba(146, 64, 14, 0.1);
+  border-radius: 9999px;
+  color: var(--gefyra-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.6rem;
+  text-transform: uppercase;
+}
+
+:is(.dark) .ecosystem-tag {
+  background-color: rgba(250, 204, 21, 0.15);
+  color: #facc15;
+}
+
+.ecosystem-title {
+  color: #111827;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+:is(.dark) .ecosystem-title {
+  color: #f9fafb;
+}
+
+.ecosystem-body {
+  color: #4b5563;
+  flex: 1 1 auto;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+:is(.dark) .ecosystem-body {
+  color: #9ca3af;
+}
+
+.ecosystem-footer {
+  border-top: 1px solid rgba(156, 163, 175, 0.15);
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+}
+
+.ecosystem-link {
+  align-items: center;
+  color: var(--gefyra-accent);
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
+
+.ecosystem-card:hover .ecosystem-link {
+  transform: translateX(4px);
 }
