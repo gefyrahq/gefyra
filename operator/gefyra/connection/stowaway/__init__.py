@@ -436,16 +436,29 @@ printf 'absent'
             core_v1_api.delete_namespaced_pod,
             pod.metadata.name,
             pod.metadata.namespace,
-            grace_period_seconds=0,
+            grace_period_seconds=self.configuration.STOWAWAY_RESTART_GRACE_PERIOD,
         )
         # busy wait
         _i = 0
-        while (
-            not await self.ready()
-            and _i < self.configuration.CONNECTION_PROVIDER_STARTUP_TIMEOUT
-        ):
+        while _i < self.configuration.CONNECTION_PROVIDER_STARTUP_TIMEOUT:
+            replacement = await self._get_stowaway_pod()
+            if (
+                replacement is not None
+                and replacement.metadata.uid != pod.metadata.uid
+                and replacement.metadata.deletion_timestamp is None
+                and replacement.status.container_statuses
+                and replacement.status.container_statuses[0].ready
+            ):
+                break
             await asyncio.sleep(1)
             _i += 1
+        else:
+            self.logger.error(
+                "Stowaway restart timed out waiting for a ready replacement Pod for "
+                f"{pod.metadata.namespace}/{pod.metadata.name} "
+                "(CONNECTION_PROVIDER_STARTUP_TIMEOUT="
+                f"{self.configuration.CONNECTION_PROVIDER_STARTUP_TIMEOUT}s)."
+            )
 
     async def _get_stowaway_pod(self) -> Optional[k8s.client.V1Pod]:
         stowaway_pod = await asyncio.to_thread(

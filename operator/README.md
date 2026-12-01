@@ -117,6 +117,31 @@ with enough simultaneous interceptions to exhaust the ConfigMap limit still need
 a sharded storage design. Older backups that were already overwritten with a
 Carrier2 configuration cannot be reconstructed by this change.
 
+## Stowaway restart grace period
+
+`GEFYRA_STOWAWAY_RESTART_GRACE_PERIOD` controls the Kubernetes pod deletion
+grace period used when the operator restarts Stowaway after peer changes. It is
+a non-negative integer in seconds and defaults to `1`. This replaces the previous
+hard-coded value of `0`.
+
+A positive value uses coordinated pod deletion: the old pod remains in the API
+while kubelet terminates it and cleans up its resources before replacement.
+This value does not limit the total time allowed for resource cleanup. Setting
+`0` restores immediate API deletion, allowing the replacement pod to start while
+the old pod's network and volume resources are still being cleaned up.
+
+Set the value when generating the installation manifests:
+
+```sh
+gefyra install --stowaway-restart-grace-period 1
+```
+
+Alternatively, set `GEFYRA_STOWAWAY_RESTART_GRACE_PERIOD` in the operator
+Deployment's environment. This setting applies to the shared Stowaway instance
+for all clients in the installation. The operator waits for a ready replacement
+pod with a different UID, up to `CONNECTION_PROVIDER_STARTUP_TIMEOUT`.
+If this limit is reached, it logs an error and returns without raising an exception.
+
 ## Testing
 
 Run unit tests via:

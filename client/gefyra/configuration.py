@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("gefyra")
 
-__VERSION__ = "2.5.10"
+__VERSION__ = "2.5.11"
 USER_HOME = os.path.expanduser("~")
 
 
