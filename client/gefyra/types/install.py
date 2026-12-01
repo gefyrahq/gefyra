@@ -95,3 +95,23 @@ class GefyraInstallOptions:
             "is_flag": True,
         },
     )
+    stowaway_restart_grace_period: int = field(
+        default=1,
+        metadata={
+            "help": (
+                "Pod deletion grace period in seconds when restarting Stowaway. "
+                "Set 0 for immediate API deletion, allowing replacement before "
+                "resource cleanup completes (default: 1)"
+            ),
+            "type": int,
+        },
+    )
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.stowaway_restart_grace_period, int)
+            or self.stowaway_restart_grace_period < 0
+        ):
+            raise ValueError(
+                "stowaway_restart_grace_period must be a non-negative integer"
+            )
