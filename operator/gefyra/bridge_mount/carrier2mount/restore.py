@@ -113,23 +113,10 @@ async def save_original_config(api, operator_namespace, pod, container, carrier_
                     f"Restore-record key {key} belongs to another Pod or container; "
                     "preserving its backup"
                 )
-            try:
-                saved = original_config(content, pod, container.name, carrier_image)
-            except BridgeMountInstallException:
-                if already_carrier:
-                    raise
-                # A replacement Pod (e.g. a StatefulSet with the same name)
-                # supplies its own original config before being intercepted.
-            else:
-                original = saved
-                # Legacy records have no UID. Also start a fresh backup after
-                # a completed restore (the application may have changed since).
-                if not already_carrier and (
-                    "podUid" not in identity
-                    or (pod.metadata.annotations or {}).get(RESTORED_ANNOTATION)
-                    == record_token(content)
-                ):
-                    original = container_config(container)
+            # Keep the current application config unless already intercepted:
+            # it may have changed after a previous Carrier2 Pod patch failed.
+            if already_carrier:
+                original = original_config(content, pod, container.name, carrier_image)
         elif already_carrier:
             raise BridgeMountInstallException(
                 f"Missing original configuration for Carrier2 Pod "
@@ -256,30 +243,29 @@ def prune_restore_records(api, operator_namespace, logger, stopped=None):
             if not continuation:
                 break
 
-        obsolete = [
-            key
+        retained = {
+            key: content
             for key, content in configmap.data.items()
-            if obsolete_record(key, content, pods_by_key)
-        ]
-        if not obsolete or stopping():
+            if not obsolete_record(key, content, pods_by_key)
+        }
+        removed = len(configmap.data) - len(retained)
+        if not removed or stopping():
             return
         body = [
             {
                 "op": "test",
                 "path": "/metadata/resourceVersion",
                 "value": configmap.metadata.resource_version,
-            }
-        ]
-        body.extend(
+            },
             {
-                "op": "remove",
-                "path": "/data/" + key.replace("~", "~0").replace("/", "~1"),
-            }
-            for key in obsolete
-        )
+                "op": "replace",
+                "path": "/data",
+                "value": retained,
+            },
+        ]
         try:
-            # Remove all obsolete entries in one atomic patch. In particular,
-            # the first write must shrink an already oversized object enough.
+            # One replacement avoids the JSON Patch operation limit while
+            # shrinking an already oversized object in a single atomic write.
             api.patch_namespaced_config_map(
                 name=CARRIER2_ORIGINAL_CONFIGMAP,
                 namespace=operator_namespace,
@@ -292,8 +278,8 @@ def prune_restore_records(api, operator_namespace, logger, stopped=None):
             raise
         logger.info(
             "Pruned %s Carrier2 restore records; retained %s",
-            len(obsolete),
-            len(configmap.data) - len(obsolete),
+            removed,
+            len(retained),
         )
         return
     logger.warning(

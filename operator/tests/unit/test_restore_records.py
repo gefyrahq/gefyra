@@ -92,6 +92,10 @@ class StoreAPI:
         import kubernetes as k8s
 
         self.patches.append(deepcopy(body))
+        if len(body) > 10000:
+            raise k8s.client.ApiException(
+                status=413, reason="Too many patch operations"
+            )
         if self.on_patch:
             callback, self.on_patch = self.on_patch, None
             callback(self)
@@ -159,6 +163,25 @@ def test_prunes_incident_sized_map_and_preserves_every_live_record():
     assert len(api.patches) == 1
     # A second pass is a no-op.
     prune_restore_records(api, "gefyra", LOGGER)
+    assert len(api.patches) == 1
+
+
+def test_prunes_ten_thousand_stale_records_in_one_atomic_update():
+    from gefyra.bridge_mount.carrier2mount.restore import prune_restore_records
+
+    target = pod()
+    preserved = {"default-app-0": record(target)}
+    stale = {f"default-gone-{i}": record(target) for i in range(10000)}
+    data = {**preserved, **stale}
+    # This many small legacy backups fit within the ConfigMap data limit.
+    assert sum(
+        len(key.encode()) + len(value.encode()) for key, value in data.items()
+    ) < (1024 * 1024)
+    api = StoreAPI(data, [target])
+
+    prune_restore_records(api, "gefyra", LOGGER)
+
+    assert api.cm.data == preserved
     assert len(api.patches) == 1
 
 
@@ -265,6 +288,29 @@ async def test_retries_and_operator_restart_preserve_true_original():
     assert saved["originalConfig"] == json.loads(original)["originalConfig"]
     assert saved["podUid"] == target.metadata.uid
     assert record_token(first) != record_token(api.cm.data["default-app-0"])
+
+
+async def test_retry_after_application_update_refreshes_original_backup():
+    from gefyra.bridge_mount.carrier2mount.restore import (
+        container_config,
+        save_original_config,
+    )
+
+    target = pod(image="app:v1")
+    api = StoreAPI(missing=True)
+    await save_original_config(
+        api, "gefyra", target, target.spec.containers[0], CARRIER
+    )
+    # The Carrier2 Pod patch failed, then the application's image changed on
+    # the same Pod before installation retried. There is no restore marker.
+    target.spec.containers[0].image = "app:v2"
+    await save_original_config(
+        api, "gefyra", target, target.spec.containers[0], CARRIER
+    )
+
+    saved = json.loads(api.cm.data["default-app-0"])
+    assert saved["originalConfig"] == container_config(target.spec.containers[0])
+    assert saved["podUid"] == target.metadata.uid
 
 
 async def test_save_conflict_preserves_other_pods_records():
