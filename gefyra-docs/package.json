@@ -24,7 +24,7 @@
     "@iconify-json/devicon-plain": "^1.2.76",
     "@iconify-json/material-icon-theme": "^1.2.77",
     "@iconify-json/mdi": "^1.2.3",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-format": "^2.0.1",
     "sass-embedded": "^1.108.2"
   }
