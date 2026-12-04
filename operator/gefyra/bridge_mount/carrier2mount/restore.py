@@ -101,8 +101,15 @@ async def save_original_config(api, operator_namespace, pod, container, carrier_
                 identity = json.loads(content)
             except (TypeError, ValueError):
                 identity = {}
+            completed = (
+                isinstance(identity, dict)
+                and identity.get("podUid", pod.metadata.uid) == pod.metadata.uid
+                and obsolete_record(key, content, {key: [pod]})
+            )
             if isinstance(identity, dict) and any(
-                field in identity and identity[field] != expected
+                field in identity
+                and identity[field] != expected
+                and not (field == "container" and completed)
                 for field, expected in (
                     ("namespace", pod.metadata.namespace),
                     ("podName", pod.metadata.name),
