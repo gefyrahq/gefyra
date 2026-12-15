@@ -145,6 +145,7 @@ async def reconcile_proxyroutes(logger):
             version="v1",
             plural="gefyrabridges",
             namespace=configuration.NAMESPACE,
+            _request_timeout=(5, 30),
         )
     except Exception as e:
         logger.error(f"Could not list all GefyraBridges: {e}")
