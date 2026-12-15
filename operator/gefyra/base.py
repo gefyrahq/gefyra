@@ -55,6 +55,9 @@ class GefyraStateObject:
             plural=self.plural,
             group="gefyra.dev",
             version="v1",
+            # Give admission and storage time under load. A finite socket timeout
+            # lets the reconciliation handler report a stalled request.
+            _request_timeout=(30, 120),
         )
 
 
