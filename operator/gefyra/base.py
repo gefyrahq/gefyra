@@ -55,6 +55,7 @@ class GefyraStateObject:
             plural=self.plural,
             group="gefyra.dev",
             version="v1",
+            _request_timeout=(1, 5),
         )
 
 

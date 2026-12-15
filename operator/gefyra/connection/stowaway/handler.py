@@ -37,6 +37,7 @@ async def read_wireguard_status(logger):
             version="v1",
             plural="gefyraclients",
             namespace=configuration.NAMESPACE,
+            _request_timeout=(1, 5),
         )
     except Exception as e:
         logger.error(f"Could not read clients from Stowaway watcher: {e}")
