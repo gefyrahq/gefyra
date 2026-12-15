@@ -51,9 +51,18 @@ def install(ctx, component, preset, apply, wait, **kwargs):
 
     from gefyra import api
 
-    # filter out empty kwargs
+    # Preserve explicit resets and invalid falsy Stowaway values for validation.
+    stowaway_options = {
+        "stowaway_node_selector",
+        "stowaway_tolerations",
+        "stowaway_pod_labels",
+        "stowaway_startup_probe_failure_threshold",
+    }
     empty_kwargs = [
-        k for k, v in kwargs.items() if v is None or v is False or v == "" or v == ()
+        k
+        for k, v in kwargs.items()
+        if v is None
+        or (k not in stowaway_options and (v is False or v == "" or v == ()))
     ]
     if empty_kwargs:
         logger.warning(f"Filtered out empty CLI params: {', '.join(empty_kwargs)}")
