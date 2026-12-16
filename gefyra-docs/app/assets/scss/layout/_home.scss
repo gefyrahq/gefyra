@@ -215,11 +215,26 @@ html.dark {
       display: none !important;
     }
 
+    .node:not([class*="class-"]) rect,
+    .node:not([class*="class-"]) polygon,
+    .node:not([class*="class-"]) circle,
+    .node:not([class*="class-"]) path {
+      fill: var(--mm-node-bg) !important;
+      stroke: var(--mm-node-border) !important;
+      stroke-width: 2px !important;
+    }
+
     text,
+    .label text,
+    .node text,
+    .nodeLabel,
     .label,
-    .nodeLabel {
+    span.nodeLabel,
+    div.nodeLabel {
+      fill: var(--mm-text) !important;
+      color: var(--mm-text) !important;
       font-size: 16px !important;
-      font-weight: 500 !important;
+      font-weight: 600 !important;
     }
 
     .actor,
@@ -230,8 +245,62 @@ html.dark {
       font-weight: 600 !important;
     }
 
-    .edgeLabel {
+    .actor {
+      fill: var(--mm-actor-bg) !important;
+      stroke: var(--mm-actor-border) !important;
+      stroke-width: 2px !important;
+    }
+
+    text.actor,
+    .actor text {
+      fill: var(--mm-actor-text) !important;
+      color: var(--mm-actor-text) !important;
+      font-weight: 700 !important;
+    }
+
+    .actor-line {
+      stroke: var(--mm-actor-line) !important;
+      stroke-width: 1.5px !important;
+      stroke-dasharray: 4 !important;
+    }
+
+    .messageLine0,
+    .messageLine1 {
+      stroke: var(--mm-line) !important;
+      stroke-width: 2px !important;
+    }
+
+    .messageText {
+      fill: var(--mm-text) !important;
+      color: var(--mm-text) !important;
+      font-weight: 600 !important;
+    }
+
+    .note {
+      fill: var(--mm-note-bg) !important;
+      stroke: var(--mm-note-border) !important;
+      stroke-width: 1.5px !important;
+    }
+
+    .noteText {
+      fill: var(--mm-note-text) !important;
+      color: var(--mm-note-text) !important;
+      font-weight: 600 !important;
+    }
+
+    .edgeLabel,
+    .edgeLabel text,
+    .edgeLabel span {
+      fill: var(--mm-text) !important;
+      color: var(--mm-text) !important;
+      font-weight: 600 !important;
       font-size: 13px !important;
+    }
+
+    .edgeLabel rect {
+      fill: var(--mm-edge-label-bg) !important;
+      stroke: var(--mm-cluster-border) !important;
+      opacity: 0.95 !important;
     }
 
     .edgePath .path,
@@ -251,6 +320,61 @@ html.dark {
       stroke-width: 1.5px !important;
       rx: 8px;
       ry: 8px;
+    }
+
+    // Semantic classes
+    .node.trad rect,
+    .node.blind rect,
+    .node.danger rect {
+      fill: var(--mm-danger-bg) !important;
+      stroke: var(--mm-danger-border) !important;
+    }
+    .node.trad text,
+    .node.blind text,
+    .node.danger text {
+      fill: var(--mm-danger-text) !important;
+      color: var(--mm-danger-text) !important;
+    }
+
+    .node.k8sBox rect,
+    .node.remote rect,
+    .node.clusterBox rect {
+      fill: var(--mm-remote-bg) !important;
+      stroke: var(--mm-remote-border) !important;
+    }
+    .node.k8sBox text,
+    .node.remote text,
+    .node.clusterBox text {
+      fill: var(--mm-remote-text) !important;
+      color: var(--mm-remote-text) !important;
+    }
+
+    .node.teamAlice rect,
+    .node.devBox rect,
+    .node.gefyra rect,
+    .node.safe rect {
+      fill: var(--mm-brand-bg) !important;
+      stroke: var(--mm-brand-border) !important;
+    }
+    .node.teamAlice text,
+    .node.devBox text,
+    .node.gefyra text,
+    .node.safe text {
+      fill: var(--mm-brand-text) !important;
+      color: var(--mm-brand-text) !important;
+    }
+
+    .node.teamBob rect,
+    .node.tunnelBox rect,
+    .node.hook rect {
+      fill: var(--mm-alt-bg) !important;
+      stroke: var(--mm-alt-border) !important;
+    }
+    .node.teamBob text,
+    .node.tunnelBox text,
+    .node.hook text {
+      fill: var(--mm-alt-text) !important;
+      color: var(--mm-alt-text) !important;
     }
 
     // Header nodes used instead of subgraph titles

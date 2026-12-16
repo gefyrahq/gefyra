@@ -1,51 +1,73 @@
 <p align="center">
-  <img src="https://github.com/Schille/gefyra/raw/main/docs/static/img/logo.png" alt="Gefyra Logo"/>
+  <img src="https://raw.githubusercontent.com/gefyrahq/gefyra/main/docs/static/img/logo.png" alt="Gefyra Logo" width="300"/>
 </p>
 
-# Gefyra
-Gefyra gives Kubernetes-("cloud-native")-developers a completely new way of writing and testing their applications. 
-Gone are the times of custom Docker-compose setups, Vagrants, custom scripts or other scenarios in order to develop (micro-)services
-for Kubernetes.  
-
 # Gefyra Client
-The Gefyra client contains a library and a CLI to run Gefyra on a developmer machine. Its main tasks are installation of
-the Gefyra Operator and the setup of the Docker network and the Cargo sidecar to prepare Gefyra's development 
-infrastructure. For more information please go to: https://gefyra.dev
 
-## Commands
-- `up`: setup local development infrastructure
-- `run`: deploy a new app container into the cluster
-- `bridge`: intercept the traffic to a container that's running in the cluster and send it to the development container
-- `unbridge`: remove active traffic intercepts and reset the cluster to its original state
-- `down`: remove Gefyra's development infrastructure
-- `list`: list running containers and active bridges
-- `check`: check local system dependencies 
-- `version`: print the current version and exit
+The **Gefyra Client** is a Python library and CLI (`gefyra`) providing the local developer workstation components of Gefyra's Kubernetes development environment.
 
-## Run new app container in cluster
-The Gefyra client can run a new app container in the Kubernetes cluster with `gefyra run ...`. 
-A typical use case is a completely new application that doesn't have any deployed containers in the cluster yet.
+It manages local WireGuard network interfaces (`Cargo` sidecar), Docker and Podman container integrations, and communication with the in-cluster Gefyra Operator.
 
-Requirements:
-- running local cluster or available remote cluster
-- `kubectl` connection to development cluster is active
-- a successful `gefyra up`
+For full documentation, visit: **[https://gefyra.dev](https://gefyra.dev)**
 
-## Bridge a container
-The Gefyra client can bridge (i.e. intercept) a container that is already running in the Kubernetes cluster with `gefyra bridge`.
-The container needs to be specified and can be any deployed container of any pod.
+---
 
-Requirements:
-- running local cluster or available remote cluster
-- `kubectl` connection to development cluster is active
-- successful `gefyra up`
-- successful `gefyra run ...`
+## Key CLI Commands
 
+- `up`: Connect local workstation to the Kubernetes cluster and initialize the WireGuard link
+- `down`: Disconnect Gefyra and clean up local sidecars and cluster components
+- `run`: Run a local development container connected directly to the Kubernetes network fabric
+- `mount`: Manage in-cluster workload mounts (`create`, `delete`, `list`, `inspect`) using the Carrier2 proxy
+- `bridge`: Manage traffic redirection rules (`create`, `delete`, `list`, `inspect`) between cluster mounts and local containers
+- `clients`: Manage `GefyraClient` objects and connection configs for team environments
+- `connections`: Connect and disconnect from clusters using generated client configurations
+- `list`: List running development containers and their network endpoints
+- `status`: Show the operational status of local sidecars and cluster operator components
+- `version`: Display the client and cluster operator versions
+
+---
+
+## Development Workflow
+
+### 1. Connect
+```bash
+gefyra up
+```
+
+### 2. Run Local Development Container
+```bash
+gefyra run -i python:3.12-alpine -N local-service -v $(pwd):/app -c "python3 -m http.server 8080 -d /app" -d
+```
+
+### 3. Mount Target Workload
+```bash
+gefyra mount create --target deployment/my-service/app --name my-mount
+```
+
+### 4. Bridge Traffic
+```bash
+gefyra bridge create --mount my-mount -p 80:8080 -t local-service --match-path-prefix /
+```
+
+### 5. Clean Teardown
+```bash
+gefyra bridge delete <bridge-id>
+gefyra mount delete my-mount
+gefyra down
+```
+
+---
 
 ## Testing
 
-Run unit tests via:
+Run unit tests via Poetry:
 
 ```sh
 poetry run pytest tests/unit
+```
+
+Run integration/end-to-end tests:
+
+```sh
+poetry run pytest tests/e2e
 ```
