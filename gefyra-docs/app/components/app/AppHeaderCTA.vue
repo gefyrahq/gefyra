@@ -1,5 +1,11 @@
 <template>
-  <div class="hidden lg:flex items-center me-1">
+  <div
+    class="
+      me-1
+      lg:flex
+      hidden items-center
+    "
+  >
     <UContentSearchButton
       :collapsed="true"
       variant="ghost"

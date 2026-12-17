@@ -4,7 +4,13 @@
       All Programming Languages and Frameworks.
     </ProseH3>
 
-    <ProseP class="text-base sm:text-lg text-muted text-center text-balance mt-6 mb-12">
+    <ProseP
+      class="
+        text-muted mt-6 mb-12 text-base
+        sm:text-lg
+        text-center text-balance
+      "
+    >
       If it can run in a container, you can develop it with Gefyra. It seamlessly supports all platforms that support Docker or Podman, and <b>all programming languages and frameworks</b> that can be run in a container. No limitations, no custom plugins required.
     </ProseP>
 
@@ -73,7 +79,9 @@
       </UMarquee>
       <template #fallback>
         <div
-          class="flex flex-wrap items-center justify-center gap-6 py-4 opacity-80"
+          class="
+            gap-6 py-4 flex flex-wrap items-center justify-center opacity-80
+          "
           aria-hidden="true"
         >
           <UIcon

@@ -40,7 +40,14 @@ function isLinkActive(prefix: string) {
 </script>
 
 <template>
-  <nav class="hidden lg:flex items-center justify-center gap-1 xl:gap-2">
+  <nav
+    class="
+      gap-1
+      lg:flex
+      xl:gap-2
+      hidden items-center justify-center
+    "
+  >
     <NuxtLink
       v-for="item in navLinks"
       :key="item.to"
@@ -50,7 +57,10 @@ function isLinkActive(prefix: string) {
     >
       <UIcon
         :name="item.icon"
-        class="size-4 shrink-0 transition-transform group-hover:scale-110"
+        class="
+          size-4 shrink-0 transition-transform
+          group-hover:scale-110
+        "
       />
       <span>{{ item.label }}</span>
     </NuxtLink>

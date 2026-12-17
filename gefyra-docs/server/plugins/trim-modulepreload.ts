@@ -9,7 +9,7 @@
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('render:html', (html) => {
     html.head = html.head.map(tag =>
-      tag.replace(/<link\b[^>]*\brel="modulepreload"[^>]*>/gi, ''),
+      tag.replace(/<link\b[^>]+\brel="modulepreload"[^>]*>/gi, ''),
     )
   })
 })

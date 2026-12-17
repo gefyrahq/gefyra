@@ -12,11 +12,13 @@ function stateChange(event: any) {
 </script>
 
 <template>
-  <div class="relative flex items-center justify-center my-5">
+  <div class="my-5 relative flex items-center justify-center">
     <ScriptYouTubePlayer :video-id="props.videoId" @ready="isLoaded = true" @state-change="stateChange">
       <template #awaitingLoad>
-        <div class="absolute left-0 top-0 backdrop-blur-xs size-full" />
-        <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        <div class="top-0 left-0 backdrop-blur-xs absolute size-full" />
+        <div
+          class="absolute top-1/2 left-1/2 -translate-1/2 transform"
+        >
           <UAlert v-if="!isLoaded" class="mb-5" size="sm" color="secondary" variant="solid">
             <template #title>
               <span>Click to load this video. By doing so, you consent to data being transferred to YouTube.</span>

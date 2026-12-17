@@ -156,17 +156,36 @@ const useCases: UseCase[] = [
       From enterprise compliance to instant feedback — five ways Gefyra accelerates Kubernetes development.
     </template>
 
-    <div class="flex flex-col gap-16 sm:gap-24">
+    <div
+      class="
+        gap-16
+        sm:gap-24
+        flex flex-col
+      "
+    >
       <article
         v-for="(useCase, index) in useCases"
         :key="useCase.title"
-        class="flex flex-col items-center justify-between gap-8 lg:flex-row lg:gap-12"
+        class="
+          gap-8
+          lg:flex-row lg:gap-12
+          flex flex-col items-center justify-between
+        "
         :class="{ 'lg:flex-row-reverse': index % 2 === 1 }"
       >
-        <div class="flex flex-1 flex-col gap-4 lg:max-w-1/2">
-          <div class="flex items-center gap-3">
+        <div
+          class="
+            gap-4
+            lg:max-w-1/2
+            flex flex-1 flex-col
+          "
+        >
+          <div class="gap-3 flex items-center">
             <span
-              class="use-case-accent use-case-index inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+              class="
+                use-case-accent use-case-index size-9 text-sm font-semibold
+                inline-flex shrink-0 items-center justify-center rounded-full
+              "
             >
               {{ index + 1 }}
             </span>
@@ -176,19 +195,31 @@ const useCases: UseCase[] = [
             />
           </div>
 
-          <ProseH2 class="!mt-0">
+          <ProseH2 class="mt-0!">
             {{ useCase.title }}
           </ProseH2>
 
-          <p class="use-case-accent text-base font-semibold text-pretty sm:text-lg">
+          <p
+            class="
+              use-case-accent text-base font-semibold
+              sm:text-lg
+              text-pretty
+            "
+          >
             {{ useCase.subHeader }}
           </p>
 
-          <ProseP class="!mt-0">
+          <ProseP class="mt-0!">
             {{ useCase.text }}
           </ProseP>
 
-          <div class="mt-2 grid gap-4 sm:grid-cols-2">
+          <div
+            class="
+              mt-2 gap-4
+              sm:grid-cols-2
+              grid
+            "
+          >
             <UPageFeature
               icon="i-lucide-briefcase-business"
               title="Manager Value"
@@ -204,7 +235,14 @@ const useCases: UseCase[] = [
           </div>
         </div>
 
-        <div class="use-case-mermaid w-full flex-1 rounded-xl border border-default/20 bg-muted/10 p-4 sm:p-6 lg:max-w-1/2">
+        <div
+          class="
+            use-case-mermaid border-default/20 bg-muted/10 rounded-xl p-4
+            sm:p-6
+            lg:max-w-1/2
+            w-full flex-1 border
+          "
+        >
           <DeferredMermaid :code="useCase.mermaid" />
         </div>
       </article>
