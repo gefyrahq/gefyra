@@ -1,5 +1,6 @@
 // @ts-check
 import antfu from '@antfu/eslint-config'
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
 import withNuxt from './.nuxt/eslint.config.mjs'
 
 export default withNuxt(
@@ -15,4 +16,16 @@ export default withNuxt(
       'content/**',
     ],
   }),
+  betterTailwindcss.configs.recommended,
+  {
+    name: 'blueshoe/tailwindcss',
+    rules: {
+      'better-tailwindcss/no-unknown-classes': 'off',
+    },
+    settings: {
+      'better-tailwindcss': {
+        entryPoint: 'app/assets/scss/main.scss',
+      },
+    },
+  },
 )

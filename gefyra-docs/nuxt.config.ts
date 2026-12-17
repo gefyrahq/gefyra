@@ -4,7 +4,13 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@nuxt/scripts',
     '@barzhsieh/nuxt-content-mermaid',
+    '@blueshoe/community-widget',
   ],
+
+  community: {
+    apiBase: 'https://community.gefyra.dev',
+    authCallback: true,
+  },
 
   site: {
     name: 'Gefyra',
@@ -88,7 +94,7 @@ export default defineNuxtConfig({
           noteTextColor: '#713f12',
           noteBorderColor: '#a16207',
         },
-      },
+      } as unknown as import('@barzhsieh/nuxt-content-mermaid').RuntimeMermaidConfig,
     },
     theme: {
       light: 'base',
@@ -173,6 +179,16 @@ export default defineNuxtConfig({
 
   fonts: {
     provider: 'google',
+    families: [
+      {
+        name: 'Public Sans',
+        provider: 'google',
+        weights: [300, 400, 500, 700],
+        styles: ['normal', 'italic'],
+        // Required so nuxt-og-image / Takumi can draw page titles on OG images.
+        global: true,
+      },
+    ],
   },
 
   icon: {

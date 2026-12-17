@@ -215,10 +215,10 @@ html.dark {
       display: none !important;
     }
 
-    .node:not([class*="class-"]) rect,
-    .node:not([class*="class-"]) polygon,
-    .node:not([class*="class-"]) circle,
-    .node:not([class*="class-"]) path {
+    .node:not([class*='class-']) rect,
+    .node:not([class*='class-']) polygon,
+    .node:not([class*='class-']) circle,
+    .node:not([class*='class-']) path {
       fill: var(--mm-node-bg) !important;
       stroke: var(--mm-node-border) !important;
       stroke-width: 2px !important;

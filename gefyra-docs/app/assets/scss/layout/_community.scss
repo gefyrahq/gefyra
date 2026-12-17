@@ -1,0 +1,22 @@
+// Module CSS hardcodes surfaces to Tailwind slate (bluish #1e293b in dark).
+// Remap chrome (editor footer, session bar, borders) to Gefyra brand slate.
+.community-root {
+  // Brand gold CTAs need dark label text (module defaults to white).
+  --community-on-accent: #1d2a2f;
+
+  // Light: slate-50 / slate-100 / slate-200
+  --community-surface: #f3f8f8;
+  --community-surface-hover: #e0eced;
+  --community-border: #c4d9dd;
+
+  // Blend into the docs page: no floating card from the widget root.
+  background: transparent;
+}
+
+.dark .community-root,
+html.dark .community-root {
+  // Dark: slate-900 / slate-800 / slate-700
+  --community-surface: #2d3b41;
+  --community-surface-hover: #374b53;
+  --community-border: #3c5962;
+}
