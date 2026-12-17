@@ -159,10 +159,16 @@ export default defineNuxtConfig({
       // Crawl all linked pages
       crawlLinks: true,
       // Explicitly add routes
-      routes: ['/sitemap.xml', '/robots.txt'],
+      routes: ['/sitemap.xml', '/robots.txt', '/en/community-widget-test'],
       // autoSubfolderIndex: true,
     },
     preset: 'github_pages',
+  },
+
+  routeRules: {
+    // Internal widget smoke-test page — keep out of robots / indexing.
+    '/en/community-widget-test': { robots: false },
+    '/en/community-widget-test/': { robots: false },
   },
 
   i18n: {

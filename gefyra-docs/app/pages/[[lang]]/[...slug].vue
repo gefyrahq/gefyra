@@ -77,6 +77,22 @@ const editLink = computed(() => {
 })
 
 const threadSlug = computed(() => (page.value?.path || route.path).replace(/^\/+|\/+$/g, ''))
+
+/** Legal / policy pages — no community thread (matches django-hurricane docs). */
+const COMMUNITY_EXCLUDED_SLUGS = new Set([
+  'data-privacy',
+  'legal-notice',
+])
+
+const showCommunityWidget = computed(() => {
+  const slug = threadSlug.value
+  if (!slug) {
+    return false
+  }
+  // Strip optional locale prefix (e.g. `en/legal-notice` → `legal-notice`).
+  const bare = slug.replace(/^[a-z]{2}\//, '')
+  return !COMMUNITY_EXCLUDED_SLUGS.has(slug) && !COMMUNITY_EXCLUDED_SLUGS.has(bare)
+})
 </script>
 
 <template>
@@ -110,10 +126,10 @@ const threadSlug = computed(() => (page.value?.path || route.path).replace(/^\/+
         :value="page"
       />
 
-      <DocsCommunityWidget
-        v-if="threadSlug"
-        :thread-slug="threadSlug"
-      />
+      <template v-if="showCommunityWidget">
+        <USeparator />
+        <DocsCommunityWidget :thread-slug="threadSlug" />
+      </template>
 
       <USeparator v-if="github">
         <div
