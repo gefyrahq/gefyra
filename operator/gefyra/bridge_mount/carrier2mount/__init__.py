@@ -323,6 +323,29 @@ class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
                         f"Exception when creating HPA for shadow deployment: {e}"
                     ) from e
 
+    async def _keep_duplication_id(
+        self, new_workload: V1Deployment | V1StatefulSet
+    ) -> None:
+        """
+        Reuse the duplication ID of the existing shadow if its Pod template is otherwise
+        unchanged. A changed template keeps the new ID, so that Pods from before the
+        refresh can't be mistaken for refreshed ones.
+        """
+        existing = await asyncio.to_thread(
+            self._read_namespaced_(new_workload.__class__),
+            new_workload.metadata.name,
+            self.namespace,
+        )
+        duplication_id = (existing.spec.template.metadata.labels or {}).get(
+            "bridge.gefyra.dev/duplication-id"
+        )
+        if not duplication_id:
+            return
+        template = deepcopy(new_workload.spec.template)
+        template.metadata.labels["bridge.gefyra.dev/duplication-id"] = duplication_id
+        if template == existing.spec.template:
+            new_workload.spec.template = template
+
     async def _duplicate_workload(self) -> None:
         workload = await self._get_workload(self.target, self.namespace)
 
@@ -348,6 +371,10 @@ class Carrier2BridgeMount(AbstractGefyraBridgeMountProvider):
             )
         except ApiException as e:
             if e.status == 409:
+                if isinstance(new_workload, (V1Deployment, V1StatefulSet)):
+                    # a new ID in the Pod template would trigger a rollout
+                    await self._keep_duplication_id(new_workload)
+                    new_svc = self._get_svc_for_workload(new_workload)
                 await asyncio.to_thread(
                     self._patch_namespaced_(workload.__class__),
                     name=new_workload.metadata.name,
