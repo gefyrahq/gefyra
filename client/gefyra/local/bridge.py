@@ -97,13 +97,46 @@ def get_gefyrabridge(config: ClientConfiguration, name: str):
         raise GefyraBridgeNotFound(f"GefyraBridge with name '{name}' not found.")
 
 
+def _is_cargo_container(config: ClientConfiguration, container: Container) -> bool:
+    """
+    Identify the Cargo container by its role label rather than by its name.
+    Name-prefix matching misclassified user containers whose names happen to
+    start like the Cargo container (see gefyrahq/gefyra#766). The exact
+    configured Cargo name is kept as a fallback for Cargo containers created
+    by older Gefyra versions without the role label.
+    """
+    from gefyra.local import CARGO_LABEL
+
+    try:
+        labels = container.attrs["Config"]["Labels"] or {}
+    except (AttributeError, KeyError, TypeError):
+        labels = {}
+    if labels.get(CARGO_LABEL[0]) == CARGO_LABEL[1]:
+        return True
+    return container.name == config.CARGO_CONTAINER_NAME
+
+
 def get_all_containers(config: ClientConfiguration) -> list[GefyraLocalContainer]:
-    container_information = []
-    gefyra_net = config.DOCKER.networks.get(f"{config.NETWORK_NAME}")
-    containers = gefyra_net.containers
+    from docker.errors import NotFound
+
+    container_information: list[GefyraLocalContainer] = []
+    try:
+        gefyra_net = config.DOCKER.networks.get(f"{config.NETWORK_NAME}")
+    except NotFound:
+        logger.debug(f"Gefyra network '{config.NETWORK_NAME}' not found")
+        return container_information
+    # resolve the containers attached to the network one by one, so that a
+    # container being removed concurrently does not break the whole listing
+    attached = (gefyra_net.attrs.get("Containers") or {}).keys()
+    containers = []
+    for container_id in attached:
+        try:
+            containers.append(config.DOCKER.containers.get(container_id))
+        except NotFound:
+            logger.debug(f"Container {container_id} vanished while listing")
     # filter out gefyra-cargo container as well as fields other than name and ip
     for container in containers:
-        if not container.name.startswith("gefyra-cargo"):
+        if not _is_cargo_container(config, container):
             try:
                 address = container.attrs["NetworkSettings"]["Networks"][
                     config.NETWORK_NAME
