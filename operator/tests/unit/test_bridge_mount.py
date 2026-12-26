@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import AsyncMock, DEFAULT, patch
@@ -250,6 +251,92 @@ class TestBridgeMountObject(IsolatedAsyncioTestCase):
         await mount.prepare()  # Await
         app.patch_namespaced_deployment.assert_called_once()
         core_v1_api.patch_namespaced_service.assert_called_once()
+
+    async def _duplicate_with_existing_shadow(self, target="deploy/nginx", mutate=None):
+        """
+        Create a shadow, then duplicate again while it exists. `mutate` changes the
+        shadow in between. Returns the IDs of the shadow, its patch and the Service.
+        """
+        from gefyra.bridge_mount import carrier2mount
+
+        label = "bridge.gefyra.dev/duplication-id"
+        kind = "stateful_set" if target.startswith("sts/") else "deployment"
+        mount = carrier2mount.Carrier2BridgeMount(
+            name="test",
+            configuration=OperatorConfiguration(),
+            target_namespace="default",
+            target=target,
+            target_container="nginx",
+            post_event_function=post_event_noop,
+            logger=logger,
+        )
+        spec = NginxDeploymentFactory().spec
+        # isinstance checks need the kubernetes module used by carrier2mount
+        model = getattr(
+            carrier2mount, "V1Deployment" if kind == "deployment" else "V1StatefulSet"
+        )
+        original = model(
+            metadata=carrier2mount.V1ObjectMeta(name="nginx", labels={"app": "nginx"}),
+            spec=spec,
+        )
+        workloads = {"nginx": original}
+        with patch.multiple(
+            carrier2mount, app=DEFAULT, core_v1_api=DEFAULT, autoscaling_api=DEFAULT
+        ) as api:
+            app, core = api["app"], api["core_v1_api"]
+            getattr(app, f"read_namespaced_{kind}").side_effect = (
+                lambda name, namespace: workloads[name]
+            )
+            create = getattr(app, f"create_namespaced_{kind}")
+
+            await mount._duplicate_workload()
+            shadow = deepcopy(create.call_args.args[1])
+            workloads["nginx-gefyra"] = shadow
+            created_id = shadow.spec.template.metadata.labels[label]
+            self.assertTrue(created_id)
+            self.assertEqual(
+                core.create_namespaced_service.call_args.args[1].spec.selector,
+                {label: created_id},
+            )
+
+            if mutate:
+                mutate(shadow.spec.template)
+            conflict = carrier2mount.ApiException(status=409)
+            create.side_effect = conflict
+            core.create_namespaced_service.side_effect = conflict
+            await mount._duplicate_workload()
+
+            body = getattr(app, f"patch_namespaced_{kind}").call_args.kwargs["body"]
+            svc = core.patch_namespaced_service.call_args.kwargs["body"]
+        return (
+            created_id,
+            body.spec.template.metadata.labels[label],
+            svc.spec.selector[label],
+        )
+
+    async def test_duplicate_unchanged_keeps_duplication_id(self):
+        for target in ("deploy/nginx", "sts/nginx"):
+            with self.subTest(target=target):
+                ids = await self._duplicate_with_existing_shadow(target)
+                self.assertEqual(len(set(ids)), 1)
+
+    async def test_duplicate_changed_template_gets_new_duplication_id(self):
+        def other_image(template):
+            template.spec.containers[0].image = "nginx:old"
+
+        def no_id(template):
+            del template.metadata.labels["bridge.gefyra.dev/duplication-id"]
+
+        def no_labels(template):
+            template.metadata.labels = None
+
+        for mutate in (other_image, no_id, no_labels):
+            with self.subTest(mutate=mutate.__name__):
+                old, new, selector = await self._duplicate_with_existing_shadow(
+                    mutate=mutate
+                )
+                self.assertNotEqual(old, new)
+                self.assertEqual(new, selector)
 
     @patch.multiple(
         "gefyra.bridge_mount.carrier2mount",
