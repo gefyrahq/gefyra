@@ -1911,14 +1911,14 @@ urllib3 = ">=2"
 
 [[package]]
 name = "types-tabulate"
-version = "0.10.0.20261217"
+version = "0.10.0.20261223"
 description = "Typing stubs for tabulate"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "types_tabulate-0.10.0.20261217-py3-none-any.whl", hash = "sha256:fe0b1b1b70758017ac7019fc68293142f8377c44a5ff271a68443dfde63a5c1e"},
-    {file = "types_tabulate-0.10.0.20261217.tar.gz", hash = "sha256:696d6a5b059fb0a220358556847b7a460bfc70962652d78178f22e2cb751b30b"},
+    {file = "types_tabulate-0.10.0.20261223-py3-none-any.whl", hash = "sha256:f35c9a0fef011de3d94f3ff95c42e298970b69f283aaa484560497893e4413c0"},
+    {file = "types_tabulate-0.10.0.20261223.tar.gz", hash = "sha256:d98addc315da558b44e3724b65cda7d5f99c4bd37001de1c831449f5e4db1336"},
 ]
 
 [[package]]
