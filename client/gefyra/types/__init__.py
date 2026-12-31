@@ -105,6 +105,9 @@ class StatusSummary(str, Enum):
 
 @dataclass
 class GefyraStatus:
-    summary: StatusSummary
-    cluster: GefyraClusterStatus
-    client: GefyraClientStatus
+    # the summary is only available if both client and cluster were checked
+    summary: StatusSummary | None
+    # None if the cluster checks were skipped
+    cluster: GefyraClusterStatus | None
+    # None if the client checks were skipped
+    client: GefyraClientStatus | None

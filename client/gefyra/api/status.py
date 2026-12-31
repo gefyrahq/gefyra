@@ -140,37 +140,65 @@ def _get_cluster_status(config: ClientConfiguration) -> GefyraClusterStatus:
     return _status
 
 
+def _get_summary(
+    cluster: GefyraClusterStatus, client: GefyraClientStatus
+) -> StatusSummary:
+    if client.connection:
+        return StatusSummary.UP
+    if client.cargo or (
+        cluster.connected
+        and cluster.operator
+        and cluster.stowaway
+        and cluster.operator_webhook
+    ):
+        return StatusSummary.INCOMPLETE
+    return StatusSummary.DOWN
+
+
 @stopwatch
-def status(connection_name: str = "") -> GefyraStatus:
+def status(
+    connection_name: str = "",
+    include_cluster: bool = True,
+    include_client: bool = True,
+) -> GefyraStatus:
+    """
+    Collect the status of Gefyra's cluster and client side components.
+
+    Checking both sides can take a while, so either side can be skipped with
+    ``include_cluster=False`` or ``include_client=False``. A skipped side is
+    returned as ``None``; the summary is only computed when both sides were
+    checked and is ``None`` otherwise.
+    """
     import urllib3
+
+    if not include_cluster and not include_client:
+        raise ValueError("At least one of the cluster or client status is required.")
 
     # Check if kubeconfig is available through running Cargo
     config = ClientConfiguration(connection_name=connection_name)
 
-    cluster = _get_cluster_status(config)
-    if cluster.operator and cluster.operator_image:
-        from gefyra.cluster.utils import warn_client_operator_version_mismatch
+    cluster: GefyraClusterStatus | None = None
+    client: GefyraClientStatus | None = None
 
-        warn_client_operator_version_mismatch(cluster.operator_image)
-    try:
-        client = _get_client_status(config)
-    except urllib3.exceptions.MaxRetryError as e:
-        raise ClientConfigurationError(
-            f"Cannot reach cluster on {e.pool.host}:{e.pool.port}\n"
-            f"Used kubeconfig: {config.KUBE_CONFIG_FILE} from Gefyra connection {connection_name}\n"
-            f"Please delete the connection and create a new one. Use: gefyra connection remove {connection_name}"
-        )
+    if include_cluster:
+        cluster = _get_cluster_status(config)
+        if cluster.operator and cluster.operator_image:
+            from gefyra.cluster.utils import warn_client_operator_version_mismatch
 
-    if client.connection:
-        summary = StatusSummary.UP
-    else:
-        if client.cargo or (
-            cluster.connected
-            and cluster.operator
-            and cluster.stowaway
-            and cluster.operator_webhook
-        ):
-            summary = StatusSummary.INCOMPLETE
-        else:
-            summary = StatusSummary.DOWN
+            warn_client_operator_version_mismatch(cluster.operator_image)
+    if include_client:
+        try:
+            client = _get_client_status(config)
+        except urllib3.exceptions.MaxRetryError as e:
+            raise ClientConfigurationError(
+                f"Cannot reach cluster on {e.pool.host}:{e.pool.port}\n"
+                f"Used kubeconfig: {config.KUBE_CONFIG_FILE} from Gefyra connection {connection_name}\n"
+                f"Please delete the connection and create a new one. Use: gefyra connection remove {connection_name}"
+            )
+
+    summary = (
+        _get_summary(cluster, client)
+        if cluster is not None and client is not None
+        else None
+    )
     return GefyraStatus(cluster=cluster, client=client, summary=summary)
