@@ -411,7 +411,9 @@ printf 'absent'
             )
             raise
 
-    async def validate(self, gclient: dict, hints: Dict[Any, Any] = {}):
+    async def validate(self, gclient: dict, hints: Optional[Dict[Any, Any]] = None):
+        if hints is None:
+            hints = {}
         if wireguard_parameter := gclient.get("providerParameter"):
             if subnet := wireguard_parameter.get("subnet"):
                 if not bool(WIREGUARD_CIDR_PATTERN.match(subnet)):
